@@ -1,10 +1,8 @@
-// Pemutar terpadu untuk video HTML5 (MP4/WebM/MOV), HLS (.m3u8), dan YouTube, tanpa kontrol bawaan.
+// Pemutar terpadu untuk video HTML5 (MP4/WebM/MOV) dan YouTube, tanpa kontrol bawaan.
 import { el } from './utils.js';
 
 const YT_RATIO = 16 / 9;
-const HLS_SRC = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
 let youTubeApi = null;
-let hlsApi = null;
 
 function loadYouTubeApi() {
   if (!youTubeApi) {
@@ -23,25 +21,6 @@ function loadYouTubeApi() {
   return youTubeApi;
 }
 
-function loadHls() {
-  if (!hlsApi) {
-    hlsApi = new Promise((resolve, reject) => {
-      if (window.Hls) return resolve(window.Hls);
-      const script = el('script', { src: HLS_SRC });
-      script.onload = () => resolve(window.Hls);
-      script.onerror = () => {
-        hlsApi = null;
-        script.remove();
-        reject(new Error('hls.js gagal dimuat'));
-      };
-      document.head.append(script);
-    });
-  }
-  return hlsApi;
-}
-
-const isHls = url => /\.m3u8(\?|#|$)/i.test(url);
-
 export function youTubeId(url) {
   const match = url.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/);
   return match ? match[1] : '';
@@ -51,35 +30,10 @@ function createFileBackend(url, mount, notify) {
   const video = el('video', { playsinline: '', preload: 'auto', disablepictureinpicture: '', disableremoteplayback: '' });
   let blocked = false;
   let failed = false;
-  let hls = null;
-  let destroyed = false;
-  let recoveries = 0;
-
   video.addEventListener('loadedmetadata', notify);
   video.addEventListener('error', () => { failed = true; });
+  video.src = url;
   mount.append(video);
-
-  // Chrome/Firefox/Edge tidak bisa memutar .m3u8 secara native (hanya Safari), jadi pakai hls.js
-  if (isHls(url) && !video.canPlayType('application/vnd.apple.mpegurl')) {
-    loadHls().then(Hls => {
-      if (destroyed) return;
-      if (!Hls.isSupported()) { failed = true; return; }
-      hls = new Hls();
-      hls.on(Hls.Events.ERROR, (_, data) => {
-        if (!data.fatal) return;
-        console.error('HLS error:', data.type, data.details);
-        if (recoveries++ < 2) {
-          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) return hls.startLoad();
-          if (data.type === Hls.ErrorTypes.MEDIA_ERROR) return hls.recoverMediaError();
-        }
-        failed = true;
-      });
-      hls.loadSource(url);
-      hls.attachMedia(video);
-    }).catch(() => { failed = true; });
-  } else {
-    video.src = url; // MP4/WebM/MOV, atau HLS native di Safari
-  }
 
   return {
     element: video,
@@ -107,9 +61,6 @@ function createFileBackend(url, mount, notify) {
     setVolume: value => { video.volume = value; },
     setMuted: muted => { video.muted = muted; },
     destroy() {
-      destroyed = true;
-      hls?.destroy();
-      hls = null;
       video.pause();
       video.removeAttribute('src');
       video.load();
