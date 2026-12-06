@@ -1,0 +1,8 @@
+{
+  "name": "nobarstudio",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Nonton bareng dengan timeline yang sama",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

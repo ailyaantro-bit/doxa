@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NobarStudio — Nonton Bareng Satu Timeline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/catalog.css">
+  <link rel="stylesheet" href="css/studio.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+
+  <div id="bootView" class="boot">Memuat NobarStudio…</div>
+
+  <!-- ============ LOGIN / DAFTAR ============ -->
+  <section id="authView" class="auth" hidden>
+    <div class="auth-box">
+      <div class="brand brand-lg">NOBAR<span>STUDIO</span></div>
+      <p class="auth-sub">Nonton bareng, detik yang sama.</p>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="active" data-auth-tab="login">Masuk</button>
+        <button type="button" data-auth-tab="register">Daftar Baru</button>
+      </div>
+
+      <div id="authError" class="alert" role="alert" hidden></div>
+
+      <form id="loginForm">
+        <label class="field">Username
+          <input name="username" class="input" required autocomplete="username">
+        </label>
+        <label class="field">Password
+          <input name="password" type="password" class="input" required autocomplete="current-password">
+        </label>
+        <button class="btn btn-primary btn-block">Masuk</button>
+      </form>
+
+      <form id="registerForm" hidden>
+        <label class="field">Username
+          <input name="username" class="input" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.]+" autocomplete="username" placeholder="huruf, angka, titik, _">
+        </label>
+        <label class="field">Nama tampilan
+          <input name="display_name" class="input" required maxlength="30">
+        </label>
+        <label class="field">Password (min. 6 karakter)
+          <input name="password" type="password" class="input" required minlength="6" autocomplete="new-password">
+        </label>
+        <label class="field">Avatar
+          <select name="avatar" class="input">
+            <option value="🍿">🍿 Popcorn Lover</option>
+            <option value="🎬">🎬 Sutradara</option>
+            <option value="🦊">🦊 Rubah Malam</option>
+            <option value="🐼">🐼 Panda Santai</option>
+            <option value="🚀">🚀 Astronot</option>
+            <option value="🎧">🎧 Audiophile</option>
+          </select>
+        </label>
+        <details class="host-code">
+          <summary>Saya punya kode undangan Host</summary>
+          <input name="host_code" class="input" autocomplete="off" placeholder="Kosongkan jika Anda penonton">
+        </details>
+        <button class="btn btn-primary btn-block">Daftar &amp; Masuk</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ APP SHELL: navigasi + katalog / profil / dashboard ============ -->
+  <div id="appShell" hidden>
+    <header class="nav">
+      <button id="navBrand" class="brand brand-btn" type="button" aria-label="Ke katalog">NOBAR<span>STUDIO</span></button>
+      <input id="searchInput" class="input nav-search catalog-only" type="search" placeholder="Cari judul atau genre…" aria-label="Cari film">
+      <div class="nav-actions">
+        <button id="btnOpenJoin" class="btn btn-primary catalog-only" type="button">Masukkan Kode</button>
+        <button id="btnOpenCreate" class="btn" type="button" hidden>+ Buat Room</button>
+        <button id="navDashboard" class="btn" type="button" hidden>🛠 Dashboard</button>
+        <button id="navProfile" class="user-pill" type="button" title="Buka profil saya">
+          <span id="navAvatar"></span>
+          <strong id="navName"></strong>
+          <span id="navRole" class="role-tag"></span>
+        </button>
+        <button id="btnLogout" class="btn btn-ghost" type="button">Keluar</button>
+      </div>
+    </header>
+
+    <div id="catalogView" hidden>
+      <main>
+        <section id="hero" class="hero" hidden></section>
+
+        <section id="roomsSection" class="shelf">
+          <div class="shelf-head">
+            <h2>Room Tersedia</h2>
+            <button id="btnRefresh" class="btn btn-sm" type="button">↻ Segarkan</button>
+          </div>
+          <div id="roomsList" class="rooms"></div>
+        </section>
+
+        <div id="shelves"></div>
+      </main>
+    </div>
+
+    <!-- ============ PROFIL (semua user) ============ -->
+    <section id="profileView" class="page" hidden>
+      <div class="page-inner">
+        <h1 class="page-title">Profil Saya</h1>
+        <div class="profile-grid">
+          <form id="profileForm" class="panel">
+            <div class="profile-hero">
+              <div id="profileAvatar" class="avatar-xl" aria-hidden="true"></div>
+              <div><span class="muted">Peran</span><br><span id="profileRole" class="role-tag"></span></div>
+            </div>
+            <label class="field">Username
+              <input id="profileUsername" class="input" disabled>
+            </label>
+            <label class="field">Nama tampilan
+              <input id="profileDisplay" class="input" required maxlength="30">
+            </label>
+            <fieldset class="field">
+              <legend>Emoticon</legend>
+              <div id="avatarGrid" class="avatar-grid" role="radiogroup" aria-label="Pilih emoticon"></div>
+            </fieldset>
+            <div id="profileError" class="alert" role="alert" hidden></div>
+            <button class="btn btn-primary">Simpan Profil</button>
+          </form>
+
+          <form id="passwordForm" class="panel">
+            <h3>Ganti Password</h3>
+            <label class="field">Password lama
+              <input id="pwOld" type="password" class="input" required autocomplete="current-password">
+            </label>
+            <label class="field">Password baru (min. 6 karakter)
+              <input id="pwNew" type="password" class="input" required minlength="6" autocomplete="new-password">
+            </label>
+            <label class="field">Ulangi password baru
+              <input id="pwConfirm" type="password" class="input" required minlength="6" autocomplete="new-password">
+            </label>
+            <div id="passwordError" class="alert" role="alert" hidden></div>
+            <button class="btn">Ganti Password</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DASHBOARD HOST ============ -->
+    <section id="dashboardView" class="page" hidden>
+      <div class="page-inner">
+        <h1 class="page-title">Dashboard Host</h1>
+        <div class="tabs tabs-4" role="tablist">
+          <button type="button" class="active" data-dash-tab="rooms">🎟 Room</button>
+          <button type="button" data-dash-tab="movies">🎬 Film</button>
+          <button type="button" data-dash-tab="stickers">🖼 Stiker</button>
+          <button type="button" data-dash-tab="intros">🎞 Intro</button>
+        </div>
+        <div id="dashPane" class="dash-pane"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ STUDIO ============ -->
+  <section id="studioView" class="studio" hidden>
+    <header class="studio-bar">
+      <button id="btnLeave" class="btn" type="button">← Katalog</button>
+      <div class="studio-title">
+        <strong id="studioName"></strong>
+        <span id="studioMovie"></span>
+      </div>
+      <span id="syncBadge" class="badge">● Menghubungkan…</span>
+      <div class="studio-actions">
+        <button id="codeBadge" class="code-badge" type="button" title="Salin kode room"></button>
+        <button id="btnInvite" class="btn btn-sm" type="button">🔗 Salin Undangan</button>
+        <button id="btnCloseRoom" class="btn btn-sm btn-danger host-only" type="button">Akhiri Room</button>
+      </div>
+    </header>
+
+    <div class="studio-body">
+      <div class="stage-col">
+        <div id="playerShell" class="player-shell">
+          <div id="stage" class="stage">
+            <div id="videoMount" class="video-mount"></div>
+            <!-- Menutupi video supaya klik tidak mengontrol pemutar bawaan -->
+            <div id="videoShield" class="video-shield"></div>
+            <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+            <div id="subtitleBox" class="subtitle-box" data-size="m" hidden></div>
+            <div id="introBadge" class="intro-badge" hidden></div>
+            <div id="countdown" class="stage-overlay countdown" hidden></div>
+            <div id="stageMessage" class="stage-overlay passive" hidden></div>
+            <button id="unlockOverlay" class="stage-overlay unlock" type="button" hidden>
+              <span class="unlock-icon">▶</span>
+              <span>Ketuk untuk ikut menonton</span>
+            </button>
+          </div>
+
+          <div class="controls">
+            <div class="timeline">
+              <div class="timeline-track">
+                <div id="progressFill" class="timeline-fill"></div>
+                <input id="seekSlider" class="host-only" type="range" min="0" max="1000" value="0" aria-label="Geser posisi film">
+                <div id="timelineMarkers" class="timeline-markers"></div>
+              </div>
+              <span id="timeDisplay" class="time">00:00 / 00:00</span>
+            </div>
+
+            <div class="control-row">
+              <div class="control-group host-only">
+                <button id="btnBack" class="btn btn-sm" type="button" title="Mundur 10 detik">⏪ 10</button>
+                <button id="btnPlay" class="btn btn-sm btn-primary" type="button">▶ Putar</button>
+                <button id="btnForward" class="btn btn-sm" type="button" title="Maju 10 detik">10 ⏩</button>
+                <button id="btnCountdown" class="btn btn-sm" type="button" title="Mulai bersama setelah hitung mundur">⏱ Mulai 5 dtk</button>
+                <button id="btnSkipIntro" class="btn btn-sm" type="button" title="Langsung ke film" hidden>⏭ Lewati intro</button>
+              </div>
+              <span class="viewer-note viewer-only">🔒 Pemutaran dikendalikan host</span>
+
+              <div class="control-group control-right">
+                <button id="btnSubtitle" class="btn btn-sm cc-btn" type="button" aria-pressed="false" disabled>CC</button>
+                <select id="subtitleSize" class="input input-sm" aria-label="Ukuran subtitle">
+                  <option value="s">Subtitle kecil</option>
+                  <option value="m">Subtitle sedang</option>
+                  <option value="l">Subtitle besar</option>
+                </select>
+                <button id="btnSubtitleFile" class="btn btn-sm" type="button" title="Pasang subtitle dari perangkat Anda (.srt / .vtt)">📄</button>
+                <input id="subtitleFile" type="file" accept=".srt,.vtt,text/vtt,text/plain" hidden>
+                <button id="btnResync" class="btn btn-sm" type="button" title="Samakan posisi saya dengan room">🔄 Sinkronkan</button>
+                <button id="btnMute" class="btn btn-sm" type="button" aria-label="Bisukan">🔊</button>
+                <input id="volumeSlider" class="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+                <select id="aspectSelect" class="input input-sm" aria-label="Tampilan layar">
+                  <option value="fit">Asli (Fit)</option>
+                  <option value="cover">Full (isi layar)</option>
+                  <option value="stretch">Stretch</option>
+                  <option value="zoom">Zoom</option>
+                  <option value="16:9">Rasio 16:9</option>
+                  <option value="4:3">Rasio 4:3</option>
+                  <option value="21:9">Rasio 21:9</option>
+                </select>
+                <label id="zoomControl" class="zoom-control" hidden>
+                  <input id="zoomSlider" type="range" min="100" max="200" step="5" value="125" aria-label="Besar zoom">
+                  <output id="zoomValue">125%</output>
+                </label>
+                <button id="btnFullscreen" class="btn btn-sm" type="button" aria-label="Layar penuh">⛶</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div id="reactionBar" class="control-group"></div>
+              <div class="control-group control-right viewer-only">
+                <button class="btn btn-sm" type="button" data-request="ready">✅ Siap</button>
+                <button class="btn btn-sm" type="button" data-request="pause">✋ Minta jeda</button>
+                <button class="btn btn-sm" type="button" data-request="rewind">↩ Minta ulang</button>
+                <button class="btn btn-sm" type="button" data-request="volume">🔈 Suara bermasalah</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form id="mediaForm" class="media-panel host-only">
+          <strong>👑 Ganti tayangan</strong>
+          <select id="mediaSelect" class="input input-sm" aria-label="Pilih film"></select>
+          <input id="mediaTitle" class="input input-sm" placeholder="Judul" maxlength="100" hidden>
+          <input id="mediaUrl" class="input input-sm grow" type="url" placeholder="Link MP4 / YouTube" hidden>
+          <input id="mediaSub" class="input input-sm grow" type="url" placeholder="Link subtitle .srt / .vtt (opsional)" hidden>
+          <div class="intro-line">
+            <span>🎞 Intro:</span>
+            <div id="mediaIntros" class="intro-picks"></div>
+            <button id="btnApplyIntros" class="btn btn-sm" type="button" title="Hanya bisa sebelum film dimulai">Terapkan intro</button>
+          </div>
+          <button class="btn btn-sm btn-primary">Tayangkan</button>
+        </form>
+      </div>
+
+      <aside class="sidebar">
+        <div class="tabs tabs-flat">
+          <button type="button" class="active" data-side-tab="chat">💬 Chat <span id="chatUnread" class="unread" hidden></span></button>
+          <button type="button" data-side-tab="timeline">⏱ Timeline (<span id="viewerCount">0</span>)</button>
+        </div>
+
+        <div id="paneChat" class="pane">
+          <div id="chatMessages" class="chat-list" aria-live="polite"></div>
+          <div id="stickerTray" class="sticker-tray" hidden></div>
+          <form id="chatForm" class="chat-form">
+            <button id="btnStickers" class="btn" type="button" aria-expanded="false" title="Kirim stiker">🖼 Stiker</button>
+            <input id="chatInput" class="input grow" maxlength="300" placeholder="Tulis pesan…" autocomplete="off">
+            <button class="btn btn-primary">Kirim</button>
+          </form>
+        </div>
+
+        <div id="paneTimeline" class="pane" hidden>
+          <div class="room-clock">
+            <span>Timeline room</span>
+            <strong id="roomClock">00:00</strong>
+            <small id="syncSummary"></small>
+          </div>
+          <div id="memberList" class="member-list"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ DIALOG ============ -->
+  <dialog id="movieDialog" class="dialog dialog-movie"></dialog>
+
+  <dialog id="joinDialog" class="dialog">
+    <form id="joinForm">
+      <h3 id="joinTitle">Gabung Room</h3>
+      <p id="joinHint" class="muted"></p>
+      <input id="joinCode" class="input code-input" required maxlength="20" placeholder="NB-XXXXXX" autocomplete="off" aria-label="Kode room">
+      <div id="joinError" class="alert" role="alert" hidden></div>
+      <div class="dialog-actions">
+        <button class="btn" type="button" data-close>Batal</button>
+        <button class="btn btn-primary">Masuk Room</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="createDialog" class="dialog">
+    <form id="createForm">
+      <h3>Buat Room Nobar</h3>
+      <label class="field">Nama room
+        <input id="createName" class="input" required maxlength="60" placeholder="Bioskop Malam Minggu">
+      </label>
+      <label class="field">Film
+        <select id="createMovie" class="input"></select>
+      </label>
+      <div id="createCustom" hidden>
+        <label class="field">Judul <input id="createTitle" class="input" maxlength="100"></label>
+        <label class="field">Link video (MP4 / YouTube) <input id="createUrl" class="input" type="url"></label>
+        <label class="field">Link subtitle .srt / .vtt (opsional) <input id="createSub" class="input" type="url"></label>
+      </div>
+      <label class="check"><input id="createPublic" type="checkbox" checked> Tampilkan di daftar room (kode tetap wajib)</label>
+      <fieldset class="field intro-field">
+        <legend>Intro sebelum film (opsional)</legend>
+        <div id="createIntros" class="intro-picks"></div>
+      </fieldset>
+      <div id="createError" class="alert" role="alert" hidden></div>
+      <div class="dialog-actions">
+        <button class="btn" type="button" data-close>Batal</button>
+        <button class="btn btn-primary">Buat Room</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="movieFormDialog" class="dialog dialog-wide">
+    <form id="movieForm">
+      <h3 id="movieFormTitle">Tambah Film</h3>
+      <input id="mfId" type="hidden">
+      <div class="form-grid">
+        <label class="field span-2">Judul <input id="mfTitle" class="input" required maxlength="100"></label>
+        <label class="field">Genre <input id="mfCategory" class="input" maxlength="40" placeholder="Aksi"></label>
+        <label class="field">Durasi (mm:ss) <input id="mfDuration" class="input" maxlength="10" placeholder="12:14"></label>
+        <label class="field">Skor IMDb <input id="mfScore" class="input" type="number" step="0.1" min="0" max="10"></label>
+        <label class="field">Tahun <input id="mfYear" class="input" type="number" min="1888" max="2100"></label>
+        <label class="field span-2">Deskripsi <textarea id="mfDesc" class="input" rows="3" maxlength="600"></textarea></label>
+        <label class="field span-2">Link video <input id="mfVideo" class="input" type="url" required placeholder="https://…/film.mp4"></label>
+        <label class="field">Tipe video
+          <select id="mfType" class="input">
+            <option value="">Otomatis</option>
+            <option value="mp4">MP4 / WebM</option>
+            <option value="youtube">YouTube</option>
+          </select>
+        </label>
+        <label class="field">Link poster <input id="mfPoster" class="input" placeholder="https://… atau assets/…"></label>
+        <label class="field span-2">Link backdrop banner (opsional) <input id="mfBackdrop" class="input" placeholder="https://… atau assets/…"></label>
+        <label class="field span-2">Link subtitle .srt / .vtt (opsional) <input id="mfSub" class="input" type="url"></label>
+        <label class="field">Label subtitle <input id="mfSubLabel" class="input" maxlength="30" placeholder="Indonesia"></label>
+      </div>
+      <label class="check"><input id="mfActive" type="checkbox" checked> Tampilkan di katalog</label>
+      <label class="check"><input id="mfFeatured" type="checkbox"> Jadikan banner utama</label>
+      <div id="mfError" class="alert" role="alert" hidden></div>
+      <div class="dialog-actions">
+        <button class="btn" type="button" data-close>Batal</button>
+        <button class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="stickerFormDialog" class="dialog">
+    <form id="stickerForm">
+      <h3 id="stickerFormTitle">Tambah Stiker</h3>
+      <input id="sfId" type="hidden">
+      <label class="field">Nama <input id="sfName" class="input" required maxlength="30"></label>
+      <div class="sticker-preview">
+        <img id="sfPreview" alt="Pratinjau stiker" hidden>
+        <span id="sfPreviewHint" class="muted">Belum ada gambar</span>
+      </div>
+      <label class="field">Unggah gambar (PNG, JPG, atau GIF — maks 300 KB)
+        <input id="sfFile" class="input" type="file" accept="image/png,image/jpeg,image/gif">
+      </label>
+      <label class="field">…atau link gambar https:// / nama file di assets/stickers
+        <input id="sfUrl" class="input" autocomplete="off">
+      </label>
+      <label class="check"><input id="sfActive" type="checkbox" checked> Aktif (muncul di tray stiker)</label>
+      <div id="sfError" class="alert" role="alert" hidden></div>
+      <div class="dialog-actions">
+        <button class="btn" type="button" data-close>Batal</button>
+        <button class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+.auth {
+  min-height: 100vh; display: grid; place-items: center; padding: 20px 16px;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(229, 9, 20, .38), transparent 60%),
+    var(--bg);
+}
+.auth-box {
+  width: min(410px, 100%); padding: 30px 28px;
+  background: rgba(20, 21, 27, .94); border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .65);
+}
+.auth-sub { text-align: center; color: var(--muted); font-size: 14px; margin: 6px 0 22px; }
+.auth .tabs { margin-bottom: 18px; }
+.host-code { margin-bottom: 12px; font-size: 13px; color: var(--muted); }
+.host-code summary { cursor: pointer; margin-bottom: 8px; }

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<circle cx="80" cy="70" r="62" fill="#a5b4fc" stroke="#fff" stroke-width="6"/>
+<circle cx="58" cy="60" r="8" fill="#1f2937"/><circle cx="102" cy="60" r="8" fill="#1f2937"/><path d="M56 100q24-24 48 0" fill="none" stroke="#1f2937" stroke-width="7" stroke-linecap="round"/><path d="M52 72q-14 24 0 28q14-4 0-28" fill="#2563eb"/>
+<rect x="22" y="122" width="116" height="32" rx="16" fill="#111827" stroke="#fff" stroke-width="4"/>
+<text x="80" y="144" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="800" fill="#fff">HUHU</text>
+</svg>
